@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PwC Express – Édition Promus</title>
+  <style>
+    :root{
+      /* Marrakech palette */
+      --saffron: #e89f3d;
+      --terracotta: #c76d3a;
+      --desert: #f3e5c8;
+      --teal-deep: #0d3b3e;
+      --teal: #1a6b6e;
+      --night: #0a0f12;
+      --glass: rgba(255,255,255,.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin: 0;
+      background: radial-gradient(1200px 700px at 50% 20%, rgba(243,229,200,.15), transparent 60%),
+                  linear-gradient(180deg, #0a0f12 0%, #0a0f12 40%, #132326 100%);
+      color: #f6f6f6;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      overflow: hidden;
+    }
+    /* Title */
+    .title{
+      position: fixed; inset: 16px 0 auto 0; text-align: center; z-index: 5;
+      font-weight: 700; letter-spacing: .3px; text-transform: none;
+      font-size: clamp(18px, 2.4vw, 28px);
+      color: var(--desert);
+      text-shadow: 0 1px 0 rgba(0,0,0,.6), 0 0 20px rgba(232,159,61,.25);
+      padding: 8px 12px; backdrop-filter: blur(2px);
+    }
+
+    /* Gradient wash to evoke Marrakech tones */
+    .wash{
+      position: fixed; inset: -10% -10% -10% -10%; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(40% 40% at 80% 10%, rgba(232,159,61,.12), transparent 60%),
+        radial-gradient(40% 40% at 20% 90%, rgba(199,109,58,.16), transparent 60%),
+        radial-gradient(70% 60% at 50% 50%, rgba(26,107,110,.18), transparent 70%);
+      mix-blend-mode: screen;
+    }
+
+    /* Matrix rain canvas */
+    #matrix{ position: fixed; inset: 0; z-index: 1; display: block; }
+
+    /* Avatar container */
+    .stage{
+      position: fixed; inset: 0; z-index: 3; display: grid; place-items: center;
+    }
+
+    .avatar{
+      width: min(64vmin, 560px); aspect-ratio: 3/4; position: relative;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,.6));
+      animation: float 8s ease-in-out infinite;
+    }
+    @keyframes float{ 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(-6px) } }
+
+    /* Aura glow */
+    .avatar::before{
+      content:""; position:absolute; inset:-5%; border-radius: 24px; z-index:-1;
+      background: radial-gradient(60% 60% at 50% 40%, rgba(232,159,61,.18), transparent 70%),
+                  radial-gradient(40% 40% at 60% 65%, rgba(26,107,110,.25), transparent 60%),
+                  radial-gradient(30% 30% at 40% 80%, rgba(199,109,58,.22), transparent 70%);
+      filter: blur(14px) saturate(120%);
+      animation: pulse 5.6s ease-in-out infinite;
+    }
+    @keyframes pulse{ 0%,100%{ opacity:.8 } 50%{ opacity:.45 } }
+
+    /* Subtle foreground grains */
+    .grain{ position: fixed; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: overlay; opacity:.05;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" stitchTiles="stitch"/></filter><rect width="120" height="120" filter="url(%23n)" opacity="0.8"/></svg>');
+      background-size: 120px 120px; animation: grain 1.6s steps(2) infinite; }
+    @keyframes grain{ to{ transform: translate3d(-120px,-120px,0) } }
+
+    /* Accessibility-only (no visible text displayed) */
+    .sr-only{ position: absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  </style>
+</head>
+<body>
+  <h1 class="title">PwC Express – Édition Promus</h1>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+  <div class="wash" aria-hidden="true"></div>
+
+  <main class="stage" role="main" aria-label="Narration visuelle">
+    <!-- Hooded avatar (original SVG, inspired by a stealth hooded traveler; not depicting any specific IP) -->
+    <svg class="avatar" viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg" aria-label="Avatar capuchonné">
+      <defs>
+        <linearGradient id="hoodGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="var(--teal-deep)"/>
+          <stop offset="60%" stop-color="var(--teal)"/>
+          <stop offset="100%" stop-color="var(--saffron)"/>
+        </linearGradient>
+        <linearGradient id="robeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0e2124"/>
+          <stop offset="100%" stop-color="#0a1215"/>
+        </linearGradient>
+        <filter id="shadowBlur">
+          <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#000" flood-opacity=".45" />
+        </filter>
+      </defs>
+      <!-- Hood -->
+      <path d="M300 60 C 190 110, 110 220, 110 340 C 110 460, 170 520, 230 560 L 300 520 L 370 560 C 430 520, 490 460, 490 340 C 490 220, 410 110, 300 60 Z" fill="url(#hoodGrad)" filter="url(#shadowBlur)"/>
+      <!-- Face shadow -->
+      <path d="M220 270 C 240 230, 360 230, 380 270 C 395 300, 390 360, 380 390 C 360 450, 240 450, 220 390 C 210 360, 205 300, 220 270 Z" fill="#05090b" opacity=".9"/>
+      <!-- Robe / shoulders -->
+      <path d="M130 520 C 220 540, 380 540, 470 520 C 520 620, 510 720, 300 740 C 90 720, 80 620, 130 520 Z" fill="url(#robeGrad)"/>
+      <!-- Subtle eye glints -->
+      <circle cx="265" cy="330" r="4" fill="var(--saffron)" opacity=".9">
+        <animate attributeName="opacity" values="0.2;1;0.2" dur="4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="335" cy="330" r="4" fill="var(--saffron)" opacity=".9">
+        <animate attributeName="opacity" values="0.2;1;0.2" dur="4.6s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+    <p class="sr-only" id="alt">Avatar capuchonné centré. La narration démarre automatiquement (voix homme, français canadien, débit lent) avec ambiance de fond discrète (souk, vent).</p>
+  </main>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <script>
+  // =============================
+  // Matrix rain with Marrakech hues
+  // =============================
+  (function(){
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    let w, h, cols, drops, fontSize;
+
+    const glyphs = '٠١٢٣٤٥٦٧٨٩0123456789井北山川市町村₪₤₯مص'; // numeric + hints
+
+    function resize(){
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      fontSize = Math.max(14, Math.floor(w/90));
+      cols = Math.ceil(w / fontSize);
+      drops = Array(cols).fill(0).map(()=> Math.random()*-20);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function draw(){
+      // trail fade
+      ctx.fillStyle = 'rgba(10,15,18,0.08)';
+      ctx.fillRect(0,0,w,h);
+
+      for(let i=0;i<drops.length;i++){
+        const x = i*fontSize;
+        const y = drops[i]*fontSize;
+        const ch = glyphs[Math.floor(Math.random()*glyphs.length)];
+        // Marrakech teal-saffron mix
+        ctx.fillStyle = Math.random() < 0.85 ? 'rgba(12,85,78,0.75)' : 'rgba(232,159,61,0.9)';
+        ctx.font = fontSize + 'px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace';
+        ctx.fillText(ch, x, y);
+        if(y > h && Math.random() > 0.975) drops[i] = 0; else drops[i]++;
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  // =============================
+  // Soft ambience (wind + subtle market chimes) via Web Audio API
+  // =============================
+  const AudioKit = (function(){
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let windGain, chimeGain, isRunning = false;
+
+    // Brown noise buffer
+    function createBrownNoiseBuffer(durationSec=2){
+      const rate = ctx.sampleRate;
+      const length = durationSec * rate;
+      const buffer = ctx.createBuffer(1, length, rate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = data[i];
+        data[i] *= 0.5; // attenuation
+      }
+      return buffer;
+    }
+
+    function start(){
+      if(isRunning) return;
+      // Wind
+      const noiseSrc = ctx.createBufferSource();
+      noiseSrc.buffer = createBrownNoiseBuffer(2);
+      noiseSrc.loop = true;
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = 350;
+      band.Q.value = 0.7;
+      windGain = ctx.createGain();
+      windGain.gain.value = 0.035; // very subtle
+      noiseSrc.connect(band).connect(windGain).connect(ctx.destination);
+      noiseSrc.start();
+
+      // Chimes
+      chimeGain = ctx.createGain();
+      chimeGain.gain.value = 0.02;
+      chimeGain.connect(ctx.destination);
+
+      function ping(){
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.value = 880 + Math.random()*120; // light metallic
+        g.gain.setValueAtTime(0.0001, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.02, ctx.currentTime + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (0.8 + Math.random()*0.8));
+        o.connect(g).connect(chimeGain);
+        o.start();
+        o.stop(ctx.currentTime + 1.6);
+        const next = 3 + Math.random()*7; // every 3-10s
+        setTimeout(ping, next*1000);
+      }
+      setTimeout(ping, 2000);
+
+      isRunning = true;
+    }
+
+    async function resume(){
+      if(ctx.state === 'suspended'){
+        try { await ctx.resume(); } catch(e){}
+      }
+      start();
+    }
+
+    return { ctx, start, resume };
+  })();
+
+  // Try to comply with autoplay policies without showing controls
+  window.addEventListener('load', () => {
+    // Attempt to resume audio immediately; also enable on first user interaction (no visible button)
+    AudioKit.resume();
+    ['pointerdown','touchstart','click','keydown'].forEach(ev => {
+      window.addEventListener(ev, () => AudioKit.resume(), { once: true, passive: true });
+    });
+  });
+
+  // =============================
+  // Narration: Web Speech API (fr-CA preferred), slow male-like voice
+  // =============================
+  const narrationText = `Félicitations. Si vous êtes ici, c’est que vous êtes promus et que vous faites partie des sélectionnés chanceux et chanceuses pour vivre un PwC Express pas comme les autres, au cœur de Marrakech. Aujourd’hui, vous allez compter sur votre regard, votre écoute, votre instinct, et votre cohésion… d’une façon à laquelle vous ne vous attendez pas. Le rendez-vous est au niveau de la Koutoubia. Tout sera expliqué sur place : le déroulé, les rôles, le périmètre, les consignes. Pas besoin d’en savoir plus pour l’instant — gardez l’esprit ouvert, certaines surprises ne se dévoilent qu’au dernier moment. Pendant l’expérience, restez fidèles à nos valeurs : Intégrité, Make a Difference, Care, Work Together, Reimagine the Possible. Votre manière d’être comptera autant que ce que vous ferez. Quelques repères simples pour bien vivre l’aventure : restez ensemble. Marchez, ne courez pas. Respectez les habitants, les commerçants et les lieux. Écoutez les Game Masters et suivez leurs indications. Si quelque chose vous semble risqué, on s’abstient et on prévient. Fair-play intégral, aucune triche. On préserve le patrimoine : on ne déplace rien, on ne force rien. Certaines zones seront hors-jeu — vous les découvrirez sur place. Et surtout : gardez le sourire. À l’arrivée, vous récupérerez votre kit, vous écouterez le brief, puis vous attendrez le signal de départ. Prêts à voir la médina autrement ? Bienvenue dans PwC Express – Édition Promus.`;
+
+  function pickVoice() {
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices || !voices.length) return null;
+    // Prefer fr-CA, then fr-FR, then any 'fr'
+    const byLang = (code) => voices.find(v => v.lang && v.lang.toLowerCase().startsWith(code));
+    return byLang('fr-ca') || byLang('fr-fr') || voices.find(v => (v.lang||'').toLowerCase().startsWith('fr')) || null;
+  }
+
+  function speak(text){
+    if(!('speechSynthesis' in window)) return;
+    const voice = pickVoice();
+    const u = new SpeechSynthesisUtterance(text);
+    if(voice) u.voice = voice;
+    u.lang = (voice && voice.lang) || 'fr-CA';
+    u.rate = 0.92; // slower pace
+    u.pitch = 0.98;
+    u.volume = 1.0;
+    // Start after a tiny delay to let audio context warm up
+    setTimeout(()=> speechSynthesis.speak(u), 300);
+  }
+
+  function readyToSpeak(){
+    // Ensure voices are loaded
+    return new Promise(resolve => {
+      const attempt = () => {
+        const v = speechSynthesis.getVoices();
+        if(v && v.length){ resolve(); } else { setTimeout(attempt, 120); }
+      };
+      attempt();
+    });
+  }
+
+  window.addEventListener('load', async () => {
+    try{
+      await readyToSpeak();
+      speak(narrationText);
+    }catch(e){
+      // As a fallback, retry once on first interaction
+      ['pointerdown','touchstart','click','keydown'].forEach(ev => {
+        window.addEventListener(ev, async () => { await readyToSpeak(); speak(narrationText); }, { once:true });
+      });
+    }
+  });
+  </script>
+</body>
+</html>
